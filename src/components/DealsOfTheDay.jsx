@@ -1,9 +1,15 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import { useCart } from "../contexts/CartContext";
+import { useFavourites } from "../contexts/FavouritesContext";
 import LoginModal from "./LoginModal";
 
 const DealsOfTheDay = () => {
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const { isAuthenticated } = useAuth();
+  const { addToCart } = useCart();
+  const { toggleFavourite, isFavourite } = useFavourites();
 
   const dealsProducts = [
     {
@@ -122,10 +128,36 @@ const DealsOfTheDay = () => {
 
                 {/* زر الإضافة للسلة */}
                 <button
-                  onClick={() => setShowLoginModal(true)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (isAuthenticated) {
+                      addToCart(product);
+                    } else {
+                      setShowLoginModal(true);
+                    }
+                  }}
                   className="w-full bg-[#049473] text-white py-2 rounded-lg mt-4 hover:bg-[#037a61] transition-colors font-semibold"
                 >
                   Add to Cart
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (isAuthenticated) {
+                      toggleFavourite(product);
+                    } else {
+                      setShowLoginModal(true);
+                    }
+                  }}
+                  className={`w-full py-2 rounded-lg mt-2 border transition-colors font-semibold ${
+                    isFavourite(product.id)
+                      ? "bg-red-50 text-red-600 border-red-600 hover:bg-red-100"
+                      : "bg-white text-gray-700 border-gray-300 hover:border-[#049473] hover:text-[#049473]"
+                  }`}
+                >
+                  {isFavourite(product.id)
+                    ? "Remove from Favorites"
+                    : "Add to Favorites"}
                 </button>
               </div>
             </div>

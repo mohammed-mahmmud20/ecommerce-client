@@ -1,5 +1,8 @@
 import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useCart } from "../contexts/CartContext";
+import { useFavourites } from "../contexts/FavouritesContext";
+import { useAuth } from "../contexts/AuthContext";
 import LoginModal from "./LoginModal";
 
 const ProductDetails = () => {
@@ -11,6 +14,9 @@ const ProductDetails = () => {
   const [selectedSize, setSelectedSize] = useState("M");
   const [quantity, setQuantity] = useState(1);
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const { addToCart } = useCart();
+  const { toggleFavourite, isFavourite } = useFavourites();
+  const { isAuthenticated } = useAuth();
 
   // بيانات المنتجات مع صور متعددة
   const products = {
@@ -145,7 +151,7 @@ const ProductDetails = () => {
       images: [
         "https://images.unsplash.com/photo-1544947950-fa07a98d237f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
         "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-        "https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
       ],
     },
     6: {
@@ -730,21 +736,52 @@ const ProductDetails = () => {
             <div className="space-y-4">
               <div className="flex space-x-4">
                 <button
-                  onClick={() => setShowLoginModal(true)}
+                  onClick={() => {
+                    if (isAuthenticated) {
+                      addToCart(product, quantity);
+                    } else {
+                      setShowLoginModal(true);
+                    }
+                  }}
                   className="flex-1 bg-[#049473] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#037a61] transition-colors"
                 >
                   Add to Cart
                 </button>
                 <button
-                  onClick={() => setShowLoginModal(true)}
-                  className="flex-1 bg-orange-500 text-white py-3 px-6 rounded-lg font-semibold hover:bg-orange-600 transition-colors"
+                  onClick={() => {
+                    if (isAuthenticated) {
+                      toggleFavourite(product);
+                    } else {
+                      setShowLoginModal(true);
+                    }
+                  }}
+                  className={`flex-1 py-3 px-6 rounded-lg font-semibold transition-colors ${
+                    isFavourite(product.id)
+                      ? "bg-red-500 text-white hover:bg-red-600"
+                      : "bg-orange-500 text-white hover:bg-orange-600"
+                  }`}
                 >
-                  Buy Now
+                  {isFavourite(product.id)
+                    ? "Remove from Favourites"
+                    : "Add to Favourites"}
                 </button>
-                <button className="px-6 py-3 border border-[#049473] text-[#049473] rounded-lg font-semibold hover:bg-[#049473] hover:text-white transition-colors">
+                <button
+                  onClick={() => {
+                    if (isAuthenticated) {
+                      toggleFavourite(product);
+                    } else {
+                      setShowLoginModal(true);
+                    }
+                  }}
+                  className={`px-6 py-3 border ${
+                    isFavourite(product.id)
+                      ? "border-red-500 text-red-500 hover:bg-red-500"
+                      : "border-[#049473] text-[#049473] hover:bg-[#049473]"
+                  } rounded-lg font-semibold hover:text-white transition-colors`}
+                >
                   <svg
                     className="w-6 h-6"
-                    fill="none"
+                    fill={isFavourite(product.id) ? "currentColor" : "none"}
                     stroke="currentColor"
                     viewBox="0 0 24 24"
                   >

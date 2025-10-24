@@ -1,79 +1,85 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useCart } from "../contexts/CartContext";
+import { useFavourites } from "../contexts/FavouritesContext";
+import { useAuth } from "../contexts/AuthContext";
 import LoginModal from "./LoginModal";
 
 const ProductGrid = () => {
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const { addToCart } = useCart();
+  const { toggleFavourite, isFavourite } = useFavourites();
+  const { isAuthenticated } = useAuth();
 
   const products = [
     {
       id: 1,
       name: "Dell Laptop",
       price: "$2,500",
-      image: "/images/product1.jpg",
+      image: "/images/product/laptop.png",
       category: "Electronics",
     },
     {
       id: 2,
       name: "Samsung Phone",
       price: "$1,200",
-      image: "/images/product2.jpg",
+      image: "/images/product/phone.png",
       category: "Electronics",
     },
     {
-      id: 3,
+      id: 8, // تم تغيير الـ ID لتتوافق مع ProductDetails
       name: "Wireless Headphones",
       price: "$300",
-      image: "/images/product3.jpg",
+      image: "/images/product/headphones.png",
       category: "Electronics",
     },
     {
       id: 4,
       name: "Sports T-Shirt",
       price: "$150",
-      image: "/images/product4.jpg",
+      image: "/images/product/tshirt.png",
       category: "Clothing",
     },
     {
       id: 5,
       name: "Programming Book",
       price: "$80",
-      image: "/images/product5.jpg",
+      image: "/images/product/book.png",
       category: "Books",
     },
     {
       id: 6,
       name: "Smart Watch",
       price: "$800",
-      image: "/images/product6.jpg",
+      image: "/images/product/watch.png",
       category: "Electronics",
     },
     {
       id: 7,
       name: "Gaming Mouse",
       price: "$120",
-      image: "/images/product7.jpg",
+      image: "/images/product/mouse.png",
       category: "Electronics",
     },
     {
-      id: 8,
+      id: 3, // تم تغيير الـ ID لتتوافق مع ProductDetails
       name: "Desk Lamp",
       price: "$45",
-      image: "/images/product8.jpg",
+      image: "/images/product/lamp.png",
       category: "Home",
     },
     {
       id: 9,
       name: "Water Bottle",
       price: "$25",
-      image: "/images/product9.jpg",
+      image: "/images/product/bottle.png",
       category: "Sports",
     },
     {
       id: 10,
       name: "Backpack",
       price: "$90",
-      image: "/images/product10.jpg",
+      image: "/images/product/backpack.png",
       category: "Accessories",
     },
   ];
@@ -128,12 +134,54 @@ const ProductGrid = () => {
                 <span className="text-xl font-bold text-[#049473]">
                   {product.price}
                 </span>
-                <button
-                  onClick={() => setShowLoginModal(true)}
-                  className="bg-[#049473] text-white px-4 py-2 rounded-lg hover:bg-[#037a61] transition-colors"
-                >
-                  Add to Cart
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault(); // منع السلوك الافتراضي للزر
+                      if (isAuthenticated) {
+                        addToCart(product);
+                      } else {
+                        setShowLoginModal(true);
+                      }
+                    }}
+                    className="bg-[#049473] text-white px-3 py-2 rounded-lg hover:bg-[#037a61] transition-colors text-sm"
+                  >
+                    Add to Cart
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (isAuthenticated) {
+                        toggleFavourite(product);
+                      } else {
+                        setShowLoginModal(true);
+                      }
+                    }}
+                    className={`p-2 rounded-lg transition-colors ${
+                      isFavourite(product.id)
+                        ? "text-red-500 bg-red-50"
+                        : "text-gray-500 hover:text-red-500 hover:bg-red-50"
+                    }`}
+                    title={
+                      isFavourite(product.id)
+                        ? "Remove from favourites"
+                        : "Add to favourites"
+                    }
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      fill={isFavourite(product.id) ? "currentColor" : "none"}
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
